@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APEX — Real-World Projects</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0f1319; --bg-card: #161b24; --bg-card-hover: #1c2230;
+      --primary: #12b886; --primary-light: #20c997;
+      --primary-glow: rgba(18,184,134,0.25);
+      --accent: #f59f00; --destructive: #e03131;
+      --text: #e8eaed; --text-muted: #8b95a5;
+      --border: rgba(255,255,255,0.08);
+      --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --radius: 16px;
+    }
+    body { font-family: var(--font); background: var(--bg); color: var(--text); line-height: 1.6; }
+    a { color: inherit; text-decoration: none; }
+
+    /* NAVBAR */
+    .navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(15,19,25,0.85); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border); padding: 0 24px;
+      height: 64px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-brand { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 800; }
+    .nav-logo {
+      width: 36px; height: 36px; border-radius: 10px; background: var(--primary);
+      display: flex; align-items: center; justify-content: center; font-size: 18px; color: #fff;
+    }
+    .nav-links { display: flex; gap: 28px; }
+    .nav-links a { font-size: 14px; color: var(--text-muted); font-weight: 500; transition: color 0.2s; }
+    .nav-links a:hover, .nav-links a.active { color: var(--text); }
+    .nav-auth { display: flex; gap: 10px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 10px 24px;
+      border-radius: 10px; font-size: 14px; font-weight: 600; border: none; cursor: pointer; transition: all 0.2s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 0 20px var(--primary-glow); }
+    .btn-primary:hover { background: var(--primary-light); }
+    .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { border-color: var(--text-muted); }
+    .btn-sm { padding: 8px 16px; font-size: 13px; }
+    .mobile-toggle { display: none; background: none; border: none; color: var(--text); font-size: 24px; cursor: pointer; }
+    @media (max-width: 768px) {
+      .nav-links, .nav-auth { display: none; }
+      .mobile-toggle { display: block; }
+      .navbar.open .nav-links {
+        display: flex; flex-direction: column; position: absolute; top: 64px; left: 0; right: 0;
+        background: rgba(15,19,25,0.95); padding: 24px; gap: 16px; border-bottom: 1px solid var(--border);
+      }
+    }
+
+    /* PAGE CONTENT */
+    .page { padding: 100px 24px 60px; max-width: 1100px; margin: 0 auto; }
+    .page-header { text-align: center; margin-bottom: 40px; }
+    .page-header h1 { font-size: 32px; font-weight: 700; }
+    .page-header p { color: var(--text-muted); margin-top: 12px; max-width: 480px; margin-left: auto; margin-right: auto; }
+
+    /* FILTERS */
+    .filters { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 40px; }
+    .filter-btn {
+      padding: 8px 20px; border-radius: 50px; font-size: 13px; font-weight: 600;
+      border: 1px solid var(--border); background: transparent; color: var(--text-muted);
+      cursor: pointer; transition: all 0.2s;
+    }
+    .filter-btn:hover { border-color: var(--text-muted); color: var(--text); }
+    .filter-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* PROJECT GRID */
+    .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; }
+    .project-card {
+      background: linear-gradient(145deg, var(--bg-card), var(--bg-card-hover));
+      border: 1px solid var(--border); border-radius: var(--radius);
+      display: flex; flex-direction: column; transition: all 0.3s;
+    }
+    .project-card:hover {
+      border-color: rgba(18,184,134,0.3);
+      box-shadow: 0 0 30px var(--primary-glow);
+    }
+    .project-body { padding: 24px; flex: 1; display: flex; flex-direction: column; }
+    .project-meta { display: flex; justify-content: space-between; align-items: center; }
+    .badge {
+      font-size: 11px; font-weight: 600; padding: 4px 10px;
+      border-radius: 50px; border: 1px solid;
+    }
+    .badge-beginner { background: rgba(18,184,134,0.15); color: var(--primary); border-color: rgba(18,184,134,0.3); }
+    .badge-intermediate { background: rgba(245,159,0,0.15); color: var(--accent); border-color: rgba(245,159,0,0.3); }
+    .badge-advanced { background: rgba(224,49,49,0.15); color: var(--destructive); border-color: rgba(224,49,49,0.3); }
+    .project-time { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 4px; }
+    .project-card h3 { font-size: 17px; font-weight: 700; margin-top: 16px; line-height: 1.3; }
+    .project-card .desc { font-size: 14px; color: var(--text-muted); margin-top: 8px; flex: 1; line-height: 1.5; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+    .tag {
+      font-size: 12px; padding: 3px 10px; border-radius: 6px;
+      background: rgba(255,255,255,0.06); color: var(--text-muted);
+    }
+    .project-footer {
+      padding: 16px 24px; border-top: 1px solid var(--border);
+    }
+    .project-footer .btn { width: 100%; justify-content: center; }
+
+    /* TOAST */
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; z-index: 1000;
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px 24px; max-width: 360px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4); transform: translateY(120%);
+      transition: transform 0.3s ease; font-size: 14px;
+    }
+    .toast.show { transform: translateY(0); }
+    .toast-title { font-weight: 700; margin-bottom: 4px; }
+    .toast-desc { color: var(--text-muted); font-size: 13px; }
+
+    /* FOOTER */
+    .footer { border-top: 1px solid var(--border); padding: 32px 24px; text-align: center; }
+    .footer-bottom { display: flex; justify-content: center; gap: 16px; align-items: center; flex-wrap: wrap; font-size: 13px; color: var(--text-muted); }
+    .hackathon-badge {
+      background: rgba(18,184,134,0.1); border: 1px solid rgba(18,184,134,0.2);
+      border-radius: 50px; padding: 4px 12px; font-size: 12px; color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <a href="index.html" class="nav-brand"><div class="nav-logo">⚡</div> APEX</a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="projects.html" class="active">Projects</a>
+      <a href="dashboard.html">Dashboard</a>
+    </div>
+    <div class="nav-auth">
+      <a href="login.html" class="btn btn-outline btn-sm">Log In</a>
+      <a href="signup.html" class="btn btn-primary btn-sm">Sign Up</a>
+    </div>
+    <button class="mobile-toggle" onclick="document.getElementById('navbar').classList.toggle('open')">☰</button>
+  </nav>
+
+  <!-- PAGE -->
+  <div class="page">
+    <div class="page-header">
+      <h1>Real-World Projects</h1>
+      <p>Tackle challenges from top companies and build a portfolio that stands out.</p>
+    </div>
+
+    <div class="filters" id="filters">
+      <button class="filter-btn active" data-cat="All">All</button>
+      <button class="filter-btn" data-cat="Web Dev">Web Dev</button>
+      <button class="filter-btn" data-cat="Data Science">Data Science</button>
+      <button class="filter-btn" data-cat="Mobile">Mobile</button>
+      <button class="filter-btn" data-cat="DevOps">DevOps</button>
+    </div>
+
+    <div class="projects-grid" id="projects-grid"></div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast">
+    <div class="toast-title">Demo Mode</div>
+    <div class="toast-desc" id="toast-desc"></div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-bottom">
+      <span>© 2025 APEX. All rights reserved.</span>
+      <span class="hackathon-badge">🏆 Built for Hackathon 2025</span>
+    </div>
+  </footer>
+
+  <script>
+    const projects = [
+      { title: "Build a REST API for E-Commerce", category: "Web Dev", difficulty: "Beginner", tags: ["Node.js", "Express", "MongoDB"], description: "Design and build a fully functional RESTful API with authentication, product CRUD, and order management.", time: "8-12 hours" },
+      { title: "Design an Analytics Dashboard", category: "Data Science", difficulty: "Intermediate", tags: ["Python", "Pandas", "D3.js"], description: "Create an interactive dashboard that visualizes key business metrics from a sample dataset.", time: "10-15 hours" },
+      { title: "Create a Real-Time Chat App", category: "Web Dev", difficulty: "Intermediate", tags: ["React", "Socket.io", "Node.js"], description: "Build a real-time messaging application with channels, direct messages, and user presence indicators.", time: "12-16 hours" },
+      { title: "Mobile Weather Application", category: "Mobile", difficulty: "Beginner", tags: ["React Native", "API", "Geolocation"], description: "Develop a cross-platform weather app with location-based forecasts and beautiful data visualizations.", time: "6-10 hours" },
+      { title: "CI/CD Pipeline Setup", category: "DevOps", difficulty: "Advanced", tags: ["Docker", "GitHub Actions", "AWS"], description: "Design and implement a production-grade CI/CD pipeline with automated testing and deployment.", time: "10-14 hours" },
+      { title: "ML Sentiment Analysis Tool", category: "Data Science", difficulty: "Advanced", tags: ["Python", "TensorFlow", "NLP"], description: "Build a machine learning model that analyzes customer reviews and classifies sentiment in real-time.", time: "15-20 hours" },
+    ];
+
+    const badgeClass = { Beginner: "badge-beginner", Intermediate: "badge-intermediate", Advanced: "badge-advanced" };
+    let activeCategory = "All";
+
+    function renderProjects() {
+      const filtered = activeCategory === "All" ? projects : projects.filter(p => p.category === activeCategory);
+      const grid = document.getElementById("projects-grid");
+      grid.innerHTML = filtered.map(p => `
+        <div class="project-card">
+          <div class="project-body">
+            <div class="project-meta">
+              <span class="badge ${badgeClass[p.difficulty]}">${p.difficulty}</span>
+              <span class="project-time">🕐 ${p.time}</span>
+            </div>
+            <h3>${p.title}</h3>
+            <p class="desc">${p.description}</p>
+            <div class="tags">${p.tags.map(t => `<span class="tag">${t}</span>`).join("")}</div>
+          </div>
+          <div class="project-footer">
+            <button class="btn btn-primary btn-sm" onclick="showToast('${p.title.replace(/'/g, "\\'")}')">Submit Your Work →</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("filters").addEventListener("click", e => {
+      if (e.target.classList.contains("filter-btn")) {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        e.target.classList.add("active");
+        activeCategory = e.target.dataset.cat;
+        renderProjects();
+      }
+    });
+
+    function showToast(title) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toast-desc").textContent = `Submission for "${title}" — backend coming soon!`;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 3000);
+    }
+
+    renderProjects();
+  </script>
+</body>
+</html>
